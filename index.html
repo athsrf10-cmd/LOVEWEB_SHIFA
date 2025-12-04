@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pesan Rahasia untukmu</title>
+    <!-- Tambahkan Google Font: Caveat (Font tulisan tangan yang cute) -->
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Konfigurasi Font dan Tema -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        // Ganti 'Inter' dengan 'Caveat'
+                        'sans': ['Caveat', 'cursive'],
+                    },
+                    colors: {
+                        'primary-pink': '#FF69B4', // Hot Pink
+                        'secondary-red': '#E53E3E', // Red for 'No'
+                        'accent-yellow': '#F6E05E', // Yellow for highlight
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom styles for a nice presentation */
+        body {
+            background-color: #FEE2E2; /* Soft pink background */
+        }
+        .card {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-3px);
+        }
+        .button-primary {
+            /* Transisi umum */
+            transition: all 0.2s ease; 
+        }
+        .button-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 6px -1px rgba(255, 105, 180, 0.5);
+        }
+        /* Mengatur posisi container tombol agar pergerakan tombol 'Tidakk' tidak menggeser tombol lain */
+        .flirty-container {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* Pastikan kontainer cukup tinggi untuk pergerakan */
+            min-height: 150px; 
+        }
+        /* Custom animation for results */
+        .fade-in {
+            animation: fadeIn 1.5s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Tambahkan animasi denyutan yang lebih halus untuk emoji */
+        @keyframes pulse-beat {
+            0%, 100% { transform: scale(1.0); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+        }
+        .animate-pulse-beat {
+            animation: pulse-beat 0.5s infinite alternate;
+        }
+    </style>
+</head>
+<body class="font-sans min-h-screen flex items-center justify-center p-4">
+
+    <!-- Kontainer Utama Aplikasi -->
+    <div id="app-container" class="card bg-white p-8 md:p-12 rounded-xl w-full max-w-lg text-center">
+        <!-- Konten akan dimuat di sini oleh JavaScript -->
+    </div>
+
+    <script>
+        // Inisialisasi status awal
+        let step = 0; // Mulai dari 0 untuk halaman 'Welcome Princess'
+        let resultType = null; // 'Tidakk', 'Yes', 'No'
+
+        const appContainer = document.getElementById('app-container');
+
+        // Fungsi untuk membuat tombol 'Tidakk' menghindar saat mouse mendekat
+        function flirtButton(btn) {
+            // Hanya aktifkan di desktop (mouse) untuk pengalaman terbaik
+            if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+                // Generate random small offsets (e.g., -40px to +40px)
+                const randomX = Math.floor(Math.random() * 80) - 40; 
+                const randomY = Math.floor(Math.random() * 80) - 40;
+                
+                // Apply translation to move it slightly away and make it smaller (less desirable)
+                btn.style.transform = `translate(${randomX}px, ${randomY}px) scale(0.85)`;
+                btn.style.transition = 'transform 0.1s ease-out'; // Fast transition for a jumpy effect
+                btn.classList.add('opacity-70'); // Sedikit transparan
+            }
+        }
+
+        // Fungsi untuk mengembalikan tombol ke posisi semula
+        function resetFlirt(btn) {
+            btn.style.transform = 'translate(0, 0) scale(1.0)';
+            btn.style.transition = 'transform 0.2s ease'; // Smoother transition back
+            btn.classList.remove('opacity-70');
+        }
+
+        // Fungsi utama untuk memperbarui tampilan berdasarkan 'step'
+        function updateUI() {
+            let contentHTML = '';
+            let buttonsHTML = '';
+            let mainText = '';
+            let cardTitle = '';
+
+            // --- TAHAP 0: HALAMAN SAMBUTAN BARU ---
+            if (step === 0) {
+                cardTitle = ''; 
+                mainText = 'Welcome Princess Shifa Airin';
+                
+                buttonsHTML = `
+                    <div class="flex justify-center mt-8">
+                        <button onclick="nextStep(1)" class="button-primary bg-primary-pink text-white font-bold py-3 px-8 text-xl rounded-full hover:bg-pink-600 focus:outline-none focus:ring-4 focus:ring-primary-pink/50">
+                            Lanjut
+                        </button>
+                    </div>
+                `;
+            }
+            // --- TAHAP 1: PENGANTAR (Pesan 'Hallo...') ---
+            else if (step === 1) {
+                cardTitle = 'Pesan Spesial';
+                mainText = 'Hallo Princess, aku mau nyampaikan sesuatu nih, jawab ya, jawabannya cuman ada 2 kok yes or no';
+                
+                // Kedua tombol menuju ke step 2
+                buttonsHTML = `
+                    <div class="flex flex-col sm:flex-row justify-center gap-4 mt-8">
+                        <button onclick="nextStep(2)" class="button-primary bg-primary-pink text-white font-bold py-3 px-6 rounded-full hover:bg-pink-600 focus:outline-none focus:ring-4 focus:ring-primary-pink/50">
+                            Yes
+                        </button>
+                        <button onclick="nextStep(2)" class="button-primary bg-gray-200 text-gray-700 font-bold py-3 px-6 rounded-full hover:bg-gray-300 focus:outline-none focus:ring-4 focus:ring-gray-300">
+                            No
+                        </button>
+                    </div>
+                `;
+            } 
+            // --- TAHAP 2: PERTANYAAN INTI ('Masih mau ga sama aku?') ---
+            else if (step === 2) {
+                cardTitle = 'Pertanyaan';
+                mainText = 'Kita kan udah lama kenal dan deket nih, ya tau sendiri lah kita kayak gimana, btw kamu masih mau ga sama aku?';
+                
+                // Kontainer khusus untuk Flirty Button
+                buttonsHTML = `
+                    <div class="flirty-container flex flex-col sm:flex-row justify-center gap-4 mt-8">
+                        <!-- Tombol Mauuuu (Tetap) -->
+                        <button onclick="handlePhaseOne('Mauuuu')" class="button-primary bg-primary-pink text-white font-extrabold text-lg py-4 px-8 rounded-full hover:bg-pink-600 focus:outline-none focus:ring-4 focus:ring-primary-pink/50 animate-bounce">
+                            Mauuuu! 💖
+                        </button>
+                        
+                        <!-- Tombol Tidakk (Flirty Button) -->
+                        <button id="tidakk-btn" 
+                                onmouseover="flirtButton(this)" 
+                                onmouseout="resetFlirt(this)" 
+                                onclick="handlePhaseOne('Tidakk')" 
+                                class="button-primary bg-secondary-red text-white font-bold py-4 px-8 rounded-full hover:bg-red-600 focus:outline-none focus:ring-4 focus:ring-secondary-red/50">
+                            Tidakk
+                        </button>
+                    </div>
+                `;
+            } 
+            // --- TAHAP 2.5: TRANSISI KE KEPUTUSAN ---
+            else if (step === 2.5) {
+                cardTitle = 'Komitmen';
+                mainText = 'okeyy, kalau gitu tolong jawab pertanyaan ini dengan jujur yaa';
+                
+                buttonsHTML = `
+                    <div class="flex justify-center mt-8">
+                        <button onclick="nextStep(3)" class="button-primary bg-primary-pink text-white font-bold py-3 px-8 text-xl rounded-full hover:bg-pink-600 focus:outline-none focus:ring-4 focus:ring-primary-pink/50">
+                            Lanjut
+                        </button>
+                    </div>
+                `;
+            }
+            // --- TAHAP 3: PERTANYAAN FINAL ('Will you be my girlfriend?') ---
+            else if (step === 3) {
+                cardTitle = 'Kepastian';
+                // Text hanya berisi pertanyaan inti
+                mainText = 'Will you be my girlfriend?';
+                
+                buttonsHTML = `
+                    <div class="flex flex-col sm:flex-row justify-center gap-4 mt-8">
+                        <button onclick="handlePhaseTwo('Yes')" class="button-primary bg-green-500 text-white font-extrabold text-xl py-5 px-10 rounded-full hover:bg-green-600 focus:outline-none focus:ring-4 focus:ring-green-500/50">
+                            YES!
+                        </button>
+                        <button onclick="handlePhaseTwo('No')" class="button-primary bg-gray-400 text-white font-bold py-5 px-10 rounded-full hover:bg-gray-500 focus:outline-none focus:ring-4 focus:ring-gray-400/50">
+                            No
+                        </button>
+                    </div>
+                `;
+            } 
+            // --- TAHAP 3.5: DRAMATIC REVEAL (EMOJI SAJA) ---
+            else if (step === 3.5) {
+                cardTitle = '';
+                mainText = '';
+
+                contentHTML = `
+                    <div class="fade-in">
+                        <!-- Emoji Hati yang sangat besar dan berdenyut -->
+                        <div class="text-[12rem] mb-6 animate-pulse-beat" style="line-height: 1;">
+                            💖
+                        </div>
+                    </div>
+                `;
+                
+                // Setelah delay, pindah ke layar hasil akhir (step 4)
+                setTimeout(() => {
+                    step = 4;
+                    updateUI();
+                }, 1500); // 1.5 detik penantian
+
+                appContainer.innerHTML = contentHTML;
+                appContainer.classList.add('fade-in');
+                return; // Hentikan rendering lebih lanjut
+            }
+            // --- TAHAP 4: HASIL AKHIR ---
+            else if (step === 4) {
+                let resultMessage = '';
+                let title = '';
+                let emoji = '';
+                let titleClass = 'text-3xl'; // Default size
+
+                if (resultType === 'Tidakk') {
+                    title = '😔 Yah...';
+                    resultMessage = 'Okelah klo engga mau, aku hargain jawaban kamu kok.';
+                    emoji = '😔';
+                } else if (resultType === 'Yes') {
+                    // Pesan kemenangan yang telah diperbarui
+                    title = '🎉 YEAYYYY!!! 😳💕'; 
+                    resultMessage = 'Aku resmi punya cewek tercantik se-planet bumi sekarang wkwk ❤️ I love you!';
+                    emoji = '🥳';
+                    titleClass = 'text-5xl md:text-6xl'; // Ukuran font sangat besar untuk YES!
+                } else if (resultType === 'No') {
+                    title = '💔 Terima kasih.';
+                    resultMessage = 'Yahhhhh, terimaksih ya, aku hargain kamu kok. Semoga kamu bahagia selalu.';
+                    emoji = '😢';
+                }
+
+                mainText = title;
+
+                contentHTML = `
+                    <div class="fade-in">
+                        <div class="text-6xl mb-6">${emoji}</div>
+                        <h1 class="${titleClass} font-extrabold text-primary-pink mb-4">${mainText}</h1>
+                        <p class="text-xl text-gray-700 font-medium">${resultMessage}</p>
+                        <p class="text-sm text-gray-500 mt-6">Pesan ini selesai. Kamu bisa tutup halaman ini sekarang.</p>
+                    </div>
+                `;
+                appContainer.innerHTML = contentHTML;
+                return; // Berhenti di sini, karena ini adalah hasil akhir
+            }
+
+
+            // Render konten untuk Tahap 0, 1, 2, 2.5, atau 3
+            // Hanya tampilkan cardTitle jika tidak kosong
+            const titleDisplay = cardTitle ? `<h1 class="text-3xl font-extrabold text-gray-800 mb-6">${cardTitle}</h1>` : '';
+            
+            contentHTML = `
+                ${titleDisplay}
+                <p class="text-xl md:text-2xl text-gray-700 font-medium leading-relaxed">${mainText}</p>
+                ${buttonsHTML}
+            `;
+            
+            // Ganti konten di container
+            appContainer.innerHTML = contentHTML;
+            appContainer.classList.add('fade-in'); // Tambahkan animasi
+        }
+
+        // Fungsi untuk maju ke langkah berikutnya (Digunakan di Tahap 0, 1, dan 2.5)
+        function nextStep(next) {
+            appContainer.classList.remove('fade-in');
+            step = next;
+            setTimeout(updateUI, 100); // Sedikit delay untuk efek transisi
+        }
+
+        // Fungsi untuk menangani jawaban di Tahap 2
+        function handlePhaseOne(answer) {
+            appContainer.classList.remove('fade-in');
+            // Pastikan untuk mereset posisi tombol 'Tidakk' jika dia diklik
+            const tidakkBtn = document.getElementById('tidakk-btn');
+            if (tidakkBtn) {
+                resetFlirt(tidakkBtn);
+            }
+
+            if (answer === 'Mauuuu') {
+                step = 2.5; // Mengarah ke layar transisi baru (step 2.5)
+            } else { // 'Tidakk'
+                resultType = 'Tidakk';
+                step = 4; // Lanjut ke Hasil Akhir
+            }
+            setTimeout(updateUI, 100);
+        }
+
+        // Fungsi untuk menangani jawaban di Tahap 3
+        function handlePhaseTwo(answer) {
+            appContainer.classList.remove('fade-in');
+            resultType = answer; // 'Yes' atau 'No'
+
+            if (answer === 'Yes') {
+                step = 3.5; // Trigger the dramatic reveal stage (hanya emoji)
+            } else {
+                step = 4; // Go directly to result 
+            }
+            setTimeout(updateUI, 100);
+        }
+
+        // Mulai aplikasi
+        window.onload = updateUI;
+
+    </script>
+</body>
+</html>
